@@ -1,8 +1,8 @@
-import { GoogleGenAI } from "@google/genai";
+import Groq from "groq-sdk";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 const SYSTEM_PROMPT = `You are my personal AI assistant for my developer portfolio.
 
@@ -80,28 +80,27 @@ export async function POST(request: Request) {
       .from("chat_messages")
       .select("sender, content")
       .eq("session_id", sessionId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(10);
 
     if (historyError) throw historyError;
 
-    // Format messages for Gemini
-    const contents = (messageHistory as DbMessage[]).map((msg) => ({
-      role: msg.sender === "user" ? "user" : "model",
-      parts: [{ text: msg.content }],
+    // Newest 10 were fetched; put them back in chronological order for the model
+    const history = (messageHistory as DbMessage[]).reverse().map((msg) => ({
+      role: msg.sender === "user" ? ("user" as const) : ("assistant" as const),
+      content: msg.content,
     }));
 
-    // Call Gemini API
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        temperature: 0.6,
-      },
-      contents,
+    // Call Groq API (free tier)
+    const completion = await groq.chat.completions.create({
+      model: "openai/gpt-oss-120b",
+      temperature: 0.6,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
     });
 
-    const reply = response.text ?? "I'm having trouble responding right now. Please try again!";
+    const reply =
+      completion.choices[0]?.message?.content ??
+      "I'm having trouble responding right now. Please try again!";
 
     // Save bot response
     const { error: botMsgError } = await supabaseServer
