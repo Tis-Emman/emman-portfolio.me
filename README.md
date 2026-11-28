@@ -4,7 +4,7 @@ This repository contains the source code for my personal portfolio website. The 
 
 ## About
 
-I am Emmanuel Dela Pena, a BSIT student at STI College Baliuag and a President’s Lister. I have strong experience in web development, mobile application development, and backend systems. I am passionate about building efficient, scalable, and user-focused software solutions, with particular interests in artificial intelligence, cybersecurity, and UI/UX design.
+I am Emmanuel Dela Pena, a BSIT student at STI College Baliuag. I have strong experience in web development, mobile application development, and backend systems. I am passionate about building efficient, scalable, and user-focused software solutions, with particular interests in artificial intelligence, cybersecurity, and UI/UX design.
 
 ## Skills and Technologies
 
